@@ -1,25 +1,53 @@
-﻿namespace MauiAppTempoAgora
+﻿using MauiAppTempoAgora.Models;
+using MauiAppTempoAgora.Services;
+using Microsoft.Maui.Controls;
+using System;
+
+namespace MauiAppTempoAgora
 {
     public partial class MainPage : ContentPage
     {
-        int count = 0;
-
         public MainPage()
         {
             InitializeComponent();
         }
 
-        private void OnCounterClicked(object sender, EventArgs e)
+        private async void Button_Clicked(object sender, EventArgs e)
         {
-            count++;
+            try
+            {
+                if (string.IsNullOrEmpty(txt_cidade.Text))
+                {
+                    lbl_res.Text = "Preencha a cidade.";
+                    return;
+                }
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
+                Tempo? t = await DataService.GetPrevisao(txt_cidade.Text);
 
-            SemanticScreenReader.Announce(CounterBtn.Text);
+                if (t != null)
+                {
+                    string dados_previsao = $"Latitude: {t.lat} \n" +
+                                            $"Longitude: {t.lon} \n" +
+                                            $"Nascer do Sol: {t.sunrise} \n" +
+                                            $"Por do Sol: {t.sunset} \n" +
+                                            $"Temp Máx: {t.temp_max} \n" +
+                                            $"Temp Min: {t.temp_min} \n" +
+                                            $"Clima: {t.main} - {t.description} \n" +
+                                            $"Velocidade do Vento: {t.speed} m/s \n" +
+                                            $"Visibilidade: {t.visibility} m";
+
+                    lbl_res.Text = dados_previsao;
+                }
+                else
+                {
+                    lbl_res.Text = "Sem dados de previsão.";
+                }
+            }
+            catch (Exception ex)
+            {
+                // Exibe alertas específicos para o usuário
+                await DisplayAlert("Erro", ex.Message, "OK");
+            }
         }
     }
-
 }
